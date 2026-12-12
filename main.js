@@ -297,14 +297,13 @@
     gsap.from('.browser', { yPercent: 30, rotate: 4, transformOrigin: '100% 100%', scrollTrigger: { trigger: '.agape', start: 'top 90%', end: 'top top', scrub: .6 } });
   }
 
-  /* ---------- 7. the desk arrives as pure code, closes down to the lens, then the day passes ---------- */
+  /* ---------- 7. the desk arrives as pure code, then gets painted while the code closes down to the lens ---------- */
   function about() {
     lens.start(false);
-    ScrollTrigger.create({ trigger: '.about', start: 'top 45%', end: 'top top', scrub: true, onUpdate: s => lens.open(1 - s.progress), onRefresh: s => lens.open(1 - s.progress) });
+    const on = (start, end, go) => ScrollTrigger.create({ trigger: '.about', start, end, onUpdate: s => go(s.progress), onRefresh: s => go(s.progress) });
+    on('top 80%', 'top 25%', p => lens.open(1 - p));
+    on('top 65%', 'top 5%', p => lens.build(p));   // painted shape by shape while you scroll in
     gsap.from('.about-text', { yPercent: 100, scrollTrigger: { trigger: '.about', start: 'top 30%', end: 'top top', scrub: .6 } });
-    // a day at the desk: morning when it arrives, night just before it leaves
-    const wide = () => innerWidth > 900, day = s => lens.day(s.progress);
-    ScrollTrigger.create({ trigger: '.about', start: () => wide() ? 'top top' : 'top 50%', end: () => wide() ? 'bottom 130%' : 'top -8%', invalidateOnRefresh: true, onUpdate: day, onRefresh: day });
   }
 
   /* ---------- 8. rows stretch to full width as they cross the screen ---------- */
@@ -334,11 +333,11 @@
     const s = sheet.getContext('2d', { alpha: false });
     const cells = Array.from({ length: BLOCKS * ROWS }, (_, i) => ({ b: i % BLOCKS, r: i / BLOCKS | 0, text: pick(LINES), t: 1 }));
     const live = new Set();
-    let W = 0, H = 0, D = 1, k, cam, raw, dayTo = still ? 1 : 0, day = dayTo, lookX = 0, lookY = 0, openTo = 0, openNow = 0, seen = false, inside = false, lastMove = 0, frozen = false, n = 0;
+    let W = 0, H = 0, D = 1, k, raw, lookX = 0, lookY = 0, openTo = 0, openNow = 0, seen = false, inside = false, lastMove = 0, frozen = false, n = 0;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
 
     const tone = (word, col, row) => {
-      const i = (row * COLS + col) * 4, lum = (raw[i] * .3 + raw[i + 1] * .59 + raw[i + 2] * .11) / 255;
+      const i = (row * COLS + col) * 4, lum = !raw ? .3 : (raw[i] * .3 + raw[i + 1] * .59 + raw[i + 2] * .11) / 255;
       const v = clamp(.5 + lum * 1.1, 0, 1.25);
       const c = word === 1 ? [214, 140, 255] : word === 2 ? [255, 196, 110] : word === 3 ? [130, 245, 200] : [150, 215, 255];
       return `rgb(${c.map(q => Math.min(255, q * v) | 0).join()})`;
@@ -365,37 +364,22 @@
       D = Math.min(devicePixelRatio || 1, 1.5); W = box.clientWidth; H = box.clientHeight;
       cv.width = W * D; cv.height = H * D;
       const z = Math.max(W / OW, H / OH);
-      k = { z, x: (W - OW * z) * .62, y: (H - OH * z) * .4 };
-      // the camera: he sits in the middle on a phone, and in the space beside the text on a wide screen
-      const wide = innerWidth > 900, cz = Math.max(H / 1080, W / 2060);
-      cam = { z: cz, x: (wide ? (Math.min(620, W * .45) + W) / 2 - 20 : W / 2) - window.DESK_CX * cz, y: (H - 1080 * cz) * .6 };
-      // how light the picture is behind every letter of the code
-      const g = document.createElement('canvas'); g.width = COLS; g.height = ROWS;
-      const q = g.getContext('2d', { willReadFrequently: true });
-      const sx = COLS / (OW * k.z), sy = ROWS / (OH * k.z);
-      q.setTransform(sx * cam.z, 0, 0, sy * cam.z, (cam.x - k.x) * sx, (cam.y - k.y) * sy);
-      window.drawDesk(q, { p: 0, ...span() });
-      raw = q.getImageData(0, 0, COLS, ROWS).data;
+      k = { z, x: (W - OW * z) * .62, y: (H - OH * z) * .25 };
+      desk.size(W, H, D, k, !frozen);
     };
-    const span = () => ({ x0: -cam.x / cam.z - 60, x1: (W - cam.x) / cam.z + 60 });
-    const pics = ['bolt-today', 'devil-play', 'agape-top'].map(f => Object.assign(new Image(), { file: `assets/img/${f}.webp` }));
-    const scene = (t, wire) => {
-      ctx.save(); ctx.transform(cam.z, 0, 0, cam.z, cam.x, cam.y);
-      window.drawDesk(ctx, { t, p: day, x: lookX, y: lookY, wire, pics, type: frozen ? 0 : 1, ...span() });
-      ctx.restore();
-    };
+    const desk = window.Desk.make();
+    const look = () => [lookX, lookY];
     const rest = () => Math.min(W * .34, H * .2, 170);
 
     const draw = now => {
       const r0 = rest(), t = now / 1000;
       if (!inside && now - lastMove > 900) { // left alone, the circle wanders around him, not over his face
         const wide = innerWidth > 900;
-        to.x = W * (wide ? .4 + .12 * Math.sin(t * .5) : .5 + .3 * Math.sin(t * .5)); to.y = H * (wide ? .36 + .14 * Math.sin(t * .83 + 1) : .84 + .05 * Math.sin(t * .83 + 1));
+        to.x = wide ? Math.max(r0, 1040 * k.z + k.x - r0 - W * .1) + W * .09 * Math.sin(t * .5) : W * (.5 + .3 * Math.sin(t * .5)); to.y = H * (wide ? .36 + .14 * Math.sin(t * .83 + 1) : .84 + .05 * Math.sin(t * .83 + 1));
       }
       at.x += (to.x - at.x) * .16; at.y += (to.y - at.y) * .16;
       openNow += (openTo - openNow) * .2;
-      day += (dayTo - day) * .14;
-      const ex = window.DESK_CX * cam.z + cam.x, ey = 400 * cam.z + cam.y; // his eyes
+      const ex = 1195 * k.z + k.x, ey = 328 * k.z + k.y; // his eyes
       lookX += (clamp((at.x - ex) / (W * .34), -1, 1) - lookX) * .14; lookY += (clamp((at.y - ey) / (H * .4), -1, 1) - lookY) * .14;
       const R = r0 + Math.pow(openNow, 1.6) * Math.hypot(W, H);
       const cx = at.x, cy = at.y;
@@ -412,7 +396,7 @@
       if (n % 2 || frozen) for (const c of live) { c.t = Math.min(1, c.t + .075); paint(c); if (c.t === 1) live.delete(c); }
 
       ctx.setTransform(D, 0, 0, D, 0, 0);
-      if (R < Math.hypot(W, H)) scene(t);
+      desk.draw(ctx, frozen ? null : t, ...look());
       // torn scan lines around the ring
       if (!frozen) for (let q = 0; q < 9; q++) {
         const y = cy + rand(-R, R), half = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)), side = Math.random() < .5 ? -1 : 1, w = rand(10, 60), h = rand(1, 5);
@@ -422,7 +406,7 @@
       ctx.globalAlpha = 1;
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
       ctx.drawImage(sheet, k.x, k.y, OW * k.z, OH * k.z);
-      scene(t, true); // the same drawing, as its own blueprint
+      desk.wire(ctx, frozen ? null : t, ...look()); // the same drawing, as its own blueprint
       ctx.restore();
       ctx.strokeStyle = '#48e6f7'; ctx.lineWidth = 12; ctx.globalAlpha = .22; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
@@ -435,15 +419,16 @@
 
     return {
       open: v => { openTo = v; },
-      day: v => { dayTo = v; },
+      build: v => desk.build(v),
       start(f) { // f: reduced motion, so the lens only answers the pointer and the code rests
         frozen = f;
         cv.style.cursor = 'none'; // the circle is the pointer here
-        const fetchPics = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; fetchPics.disconnect(); pics.forEach(i => { i.onload = () => { if (frozen && cam) draw(0); }; i.src = i.file; }); }, { rootMargin: '100% 0px' });
-        fetchPics.observe(box);
-        Promise.allSettled([document.fonts.load('17px Martian'), document.fonts.load('600 20px Shantell')]).then(() => {
+        // the drawing is fetched once the rest of the page is in
+        const bring = () => window.Desk.load().then(() => { raw = desk.tones(COLS, ROWS); if (f) desk.build(1); if (W) { size(); all(); if (f) draw(0); } });
+        document.readyState === 'complete' ? bring() : addEventListener('load', bring);
+        Promise.allSettled([document.fonts.load('17px Martian'), document.fonts.load('500 14px Martian')]).then(() => {
           size(); all();
-          at.x = to.x = W * (innerWidth > 900 ? .4 : .5); at.y = to.y = H * (innerWidth > 900 ? .36 : .84);
+          at.x = to.x = W * (innerWidth > 900 ? .3 : .5); at.y = to.y = H * (innerWidth > 900 ? .36 : .84);
           if (f) { lastMove = Infinity; draw(0); }
           else new IntersectionObserver(e => { const was = seen; seen = e[0].isIntersecting; if (seen && !was) requestAnimationFrame(loop); }).observe(box);
           new ResizeObserver(() => { size(); all(); if (f) draw(0); }).observe(box);
