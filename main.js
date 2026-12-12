@@ -71,6 +71,9 @@
     vid.addEventListener('play', icon); vid.addEventListener('pause', icon);
     btn.addEventListener('click', () => { wanted = vid.paused; wanted ? vid.play().catch(() => {}) : vid.pause(); });
     new IntersectionObserver(e => { e[0].isIntersecting && wanted ? vid.play().catch(() => {}) : vid.pause(); }, { threshold: .15 }).observe(view);
+    // start fetching the clip a little before it comes into view
+    const near = new IntersectionObserver(e => { if (e[0].isIntersecting) { near.disconnect(); vid.preload = 'auto'; } }, { rootMargin: '150% 0px' });
+    near.observe(view);
     return { walk: p => { if (touched) return; pos.x = .07 + p * .86; pos.y = .1 + Math.abs(Math.sin(p * Math.PI * 1.5)) * .78; place(); } };
   })();
 
@@ -137,7 +140,8 @@
       ['agape-top', 'A hoodie store that feels calm and premium.'],
       ['devil-play', 'A platformer that cheats. Every single level.'],
       ['markflow', 'Put my name on my videos. No uploading.']
-    ].map(([f, text]) => { const im = new Image(); im.src = `assets/img/${f}.webp`; return { im, text }; });
+    ].map(([f, text]) => ({ im: new Image(), src: `assets/img/${f}.webp`, text }));
+    const load = s => { if (!s.im.src) s.im.src = s.src; };   // one at a time, so the first screen is quick on a slow line
     const C = 18, R = 11, TYPE = 36, BUILD = 1700, HOLD = 2600;
     let W, H, cur = 0, t = 0, last = 0, on = true, seen = true, tiles, glyph;
     const deal = () => {
@@ -158,14 +162,16 @@
     };
     const full = im => { if (im.complete && im.naturalWidth) { const k = cover(im); ctx.drawImage(im, k.x, k.y, k.w, k.h, 0, 0, W, H); } };
     const draw = () => {
+      load(shows[cur]);
       const { im, text } = shows[cur], typed = Math.floor(t / TYPE), start = text.length * TYPE + 250;
       if (note.textContent.length !== Math.min(typed, text.length) || typed === 0) note.textContent = text.slice(0, typed);
+      if (t > start && !im.complete) t = start;   // wait for the picture
       const p = (t - start) / BUILD;
       const prev = shows[(cur + shows.length - 1) % shows.length].im;
       ctx.fillStyle = '#0b0c10'; ctx.fillRect(0, 0, W, H);
-      if (p >= 1) { full(im); } else {
+      if (p >= 1) { full(im); load(shows[(cur + 1) % shows.length]); } else {
         if (shown) full(prev);
-        if (p > 0 && im.complete) {
+        if (p > 0 && im.naturalWidth) {
           const k = cover(im), tw = W / C, th = H / R;
           ctx.font = `${glyph}px Martian, monospace`; ctx.textBaseline = 'top';
           for (const q of tiles) {
