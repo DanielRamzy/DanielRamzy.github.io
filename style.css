@@ -194,9 +194,11 @@ html:not(.motion) .world-no { display: none; }
 html:not(.motion) .hoodies { min-height: 300px; }
 
 /* 7. about */
-.about { position: relative; background: #0b1120; color: var(--white); height: 100svh; min-height: 560px; }
+.about { position: relative; background: #0b1120; color: var(--white); }
+.about-stage { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
+.motion .about { height: 260vh; }
+.motion .about-stage { position: sticky; top: 0; min-height: 0; }
 .desk { position: absolute; inset: 0; overflow: clip; }
-.desk img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 40%; }
 .desk canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .about-text { position: absolute; left: 0; bottom: 0; width: min(620px, 100%); padding: 34px 40px 36px var(--g); background: #0b1120; }
 .about-text h2 { font-size: clamp(22px, min(6.4vw, 2.1vw + 10px), 42px); margin-bottom: 14px; }
@@ -262,7 +264,8 @@ footer a { padding: 4px 0; }
   .hoodies img:nth-child(2) { left: 34%; }
   .hoodies img:nth-child(3) { left: 68%; }
   .browser { grid-column: 1; grid-row: 3; margin-top: 16px; }
-  .about { height: auto; min-height: 0; }
+  .about, .motion .about { height: auto; }
+  .about-stage, .motion .about-stage { position: relative; height: auto; min-height: 0; }
   .desk { position: relative; height: 62svh; }
   .about-text { position: static; padding-right: var(--g); }
   .about-text h2 { font-size: clamp(20px, 6.6vw, 44px); }

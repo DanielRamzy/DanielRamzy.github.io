@@ -175,17 +175,18 @@
   </div>
 </section>
 
-<!-- 7. ABOUT: the desk and the code lens -->
+<!-- 7. ABOUT: the desk is drawn by desk.js; scrolling takes it from day to night -->
 <section class="about" id="about">
+ <div class="about-stage">
   <div class="desk">
-    <img src="assets/img/desk.webp" alt="Illustration of a developer with dark curly hair in a black hoodie and clear glasses, coding on a laptop at night" width="1920" height="1080" loading="lazy">
-    <canvas aria-hidden="true"></canvas>
+    <canvas role="img" aria-label="A drawing of Daniel at his desk: dark curly hair, clear glasses and a navy hoodie, typing on a laptop. Yellow notes with ideas on the wall turn into framed projects as day becomes night."></canvas>
   </div>
   <div class="about-text">
     <h2>I see what you need. <span>Then I make it real.</span></h2>
     <p>I’m Daniel Ramzy. Before I build anything, I learn your idea the way you see it: what it should do, how it should feel and who it’s for. Then I build it, test it and refine it until it matches the picture in your head.</p>
     <p>Every project on this page started as an idea too. Move across the picture to see what’s inside them.</p>
   </div>
+ </div>
 </section>
 
 <!-- 8. WHAT I CAN BUILD -->
@@ -231,6 +232,7 @@ window.CONTACT_EMAIL = "DanielRamzyYoussef@gmail.com";
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/code-data.js"></script>
+<script src="desk.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

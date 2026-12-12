@@ -77,7 +77,7 @@
     return { walk: p => { if (touched) return; pos.x = .07 + p * .86; pos.y = .1 + Math.abs(Math.sin(p * Math.PI * 1.5)) * .78; place(); } };
   })();
 
-  /* ---------- the code lens over the desk picture ---------- */
+  /* ---------- the desk and its code lens ---------- */
   const lens = makeLens($('.desk'));
 
   if (still) { lens.start(true); return; }
@@ -297,11 +297,14 @@
     gsap.from('.browser', { yPercent: 30, rotate: 4, transformOrigin: '100% 100%', scrollTrigger: { trigger: '.agape', start: 'top 90%', end: 'top top', scrub: .6 } });
   }
 
-  /* ---------- 7. the desk arrives as pure code and closes down to the lens ---------- */
+  /* ---------- 7. the desk arrives as pure code, closes down to the lens, then the day passes ---------- */
   function about() {
     lens.start(false);
     ScrollTrigger.create({ trigger: '.about', start: 'top 45%', end: 'top top', scrub: true, onUpdate: s => lens.open(1 - s.progress), onRefresh: s => lens.open(1 - s.progress) });
     gsap.from('.about-text', { yPercent: 100, scrollTrigger: { trigger: '.about', start: 'top 30%', end: 'top top', scrub: .6 } });
+    // a day at the desk: morning when it arrives, night just before it leaves
+    const wide = () => innerWidth > 900, day = s => lens.day(s.progress);
+    ScrollTrigger.create({ trigger: '.about', start: () => wide() ? 'top top' : 'top 50%', end: () => wide() ? 'bottom 130%' : 'top -8%', invalidateOnRefresh: true, onUpdate: day, onRefresh: day });
   }
 
   /* ---------- 8. rows stretch to full width as they cross the screen ---------- */
@@ -326,17 +329,17 @@
   function makeLens(box) {
     const cv = $('canvas', box), ctx = cv.getContext('2d');
     const COLS = 160, ROWS = 48, BLOCKS = 4, BW = COLS / BLOCKS, JUNK = '{}[]()<>;=+*/&|!?#$%01';
-    const raw = atob(window.DESK_GRID), OW = 1920, OH = 1080, cw = OW / COLS, ch = OH / ROWS;
+    const OW = 1920, OH = 1080, cw = OW / COLS, ch = OH / ROWS;
     const sheet = document.createElement('canvas'); sheet.width = OW; sheet.height = OH;
     const s = sheet.getContext('2d', { alpha: false });
     const cells = Array.from({ length: BLOCKS * ROWS }, (_, i) => ({ b: i % BLOCKS, r: i / BLOCKS | 0, text: pick(LINES), t: 1 }));
     const live = new Set();
-    let W = 0, H = 0, D = 1, k, openTo = 0, openNow = 0, seen = false, inside = false, lastMove = 0, frozen = false, n = 0;
+    let W = 0, H = 0, D = 1, k, cam, raw, dayTo = still ? 1 : 0, day = dayTo, lookX = 0, lookY = 0, openTo = 0, openNow = 0, seen = false, inside = false, lastMove = 0, frozen = false, n = 0;
     const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
 
     const tone = (word, col, row) => {
-      const i = (row * COLS + col) * 3, lum = (raw.charCodeAt(i) * .3 + raw.charCodeAt(i + 1) * .59 + raw.charCodeAt(i + 2) * .11) / 255;
-      const v = clamp(.42 + lum * 1.5, 0, 1.25);
+      const i = (row * COLS + col) * 4, lum = (raw[i] * .3 + raw[i + 1] * .59 + raw[i + 2] * .11) / 255;
+      const v = clamp(.5 + lum * 1.1, 0, 1.25);
       const c = word === 1 ? [214, 140, 255] : word === 2 ? [255, 196, 110] : word === 3 ? [130, 245, 200] : [150, 215, 255];
       return `rgb(${c.map(q => Math.min(255, q * v) | 0).join()})`;
     };
@@ -361,16 +364,39 @@
     const size = () => {
       D = Math.min(devicePixelRatio || 1, 1.5); W = box.clientWidth; H = box.clientHeight;
       cv.width = W * D; cv.height = H * D;
-      const z = Math.max(W / OW, H / OH); // same crop as the picture: object-position 62% 40%
+      const z = Math.max(W / OW, H / OH);
       k = { z, x: (W - OW * z) * .62, y: (H - OH * z) * .4 };
+      // the camera: he sits in the middle on a phone, and in the space beside the text on a wide screen
+      const wide = innerWidth > 900, cz = Math.max(H / 1080, W / 2060);
+      cam = { z: cz, x: (wide ? (Math.min(620, W * .45) + W) / 2 - 20 : W / 2) - window.DESK_CX * cz, y: (H - 1080 * cz) * .6 };
+      // how light the picture is behind every letter of the code
+      const g = document.createElement('canvas'); g.width = COLS; g.height = ROWS;
+      const q = g.getContext('2d', { willReadFrequently: true });
+      const sx = COLS / (OW * k.z), sy = ROWS / (OH * k.z);
+      q.setTransform(sx * cam.z, 0, 0, sy * cam.z, (cam.x - k.x) * sx, (cam.y - k.y) * sy);
+      window.drawDesk(q, { p: 0, ...span() });
+      raw = q.getImageData(0, 0, COLS, ROWS).data;
+    };
+    const span = () => ({ x0: -cam.x / cam.z - 60, x1: (W - cam.x) / cam.z + 60 });
+    const pics = ['bolt-today', 'devil-play', 'agape-top'].map(f => Object.assign(new Image(), { file: `assets/img/${f}.webp` }));
+    const scene = (t, wire) => {
+      ctx.save(); ctx.transform(cam.z, 0, 0, cam.z, cam.x, cam.y);
+      window.drawDesk(ctx, { t, p: day, x: lookX, y: lookY, wire, pics, type: frozen ? 0 : 1, ...span() });
+      ctx.restore();
     };
     const rest = () => Math.min(W * .34, H * .2, 170);
 
     const draw = now => {
       const r0 = rest(), t = now / 1000;
-      if (!inside && now - lastMove > 900) { to.x = W * (.62 + .2 * Math.sin(t * .5)); to.y = H * (.45 + .17 * Math.sin(t * .83 + 1)); }
+      if (!inside && now - lastMove > 900) { // left alone, the circle wanders around him, not over his face
+        const wide = innerWidth > 900;
+        to.x = W * (wide ? .4 + .12 * Math.sin(t * .5) : .5 + .3 * Math.sin(t * .5)); to.y = H * (wide ? .36 + .14 * Math.sin(t * .83 + 1) : .84 + .05 * Math.sin(t * .83 + 1));
+      }
       at.x += (to.x - at.x) * .16; at.y += (to.y - at.y) * .16;
       openNow += (openTo - openNow) * .2;
+      day += (dayTo - day) * .14;
+      const ex = window.DESK_CX * cam.z + cam.x, ey = 400 * cam.z + cam.y; // his eyes
+      lookX += (clamp((at.x - ex) / (W * .34), -1, 1) - lookX) * .14; lookY += (clamp((at.y - ey) / (H * .4), -1, 1) - lookY) * .14;
       const R = r0 + Math.pow(openNow, 1.6) * Math.hypot(W, H);
       const cx = at.x, cy = at.y;
 
@@ -386,7 +412,7 @@
       if (n % 2 || frozen) for (const c of live) { c.t = Math.min(1, c.t + .075); paint(c); if (c.t === 1) live.delete(c); }
 
       ctx.setTransform(D, 0, 0, D, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      if (R < Math.hypot(W, H)) scene(t);
       // torn scan lines around the ring
       if (!frozen) for (let q = 0; q < 9; q++) {
         const y = cy + rand(-R, R), half = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)), side = Math.random() < .5 ? -1 : 1, w = rand(10, 60), h = rand(1, 5);
@@ -396,6 +422,7 @@
       ctx.globalAlpha = 1;
       ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
       ctx.drawImage(sheet, k.x, k.y, OW * k.z, OH * k.z);
+      scene(t, true); // the same drawing, as its own blueprint
       ctx.restore();
       ctx.strokeStyle = '#48e6f7'; ctx.lineWidth = 12; ctx.globalAlpha = .22; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
       ctx.globalAlpha = 1; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
@@ -408,15 +435,18 @@
 
     return {
       open: v => { openTo = v; },
+      day: v => { dayTo = v; },
       start(f) { // f: reduced motion, so the lens only answers the pointer and the code rests
         frozen = f;
         cv.style.cursor = 'none'; // the circle is the pointer here
-        document.fonts.load('17px Martian').finally(() => {
+        const fetchPics = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; fetchPics.disconnect(); pics.forEach(i => { i.onload = () => { if (frozen && cam) draw(0); }; i.src = i.file; }); }, { rootMargin: '100% 0px' });
+        fetchPics.observe(box);
+        Promise.allSettled([document.fonts.load('17px Martian'), document.fonts.load('600 20px Shantell')]).then(() => {
           size(); all();
-          at.x = to.x = W * .68; at.y = to.y = H * .5;
+          at.x = to.x = W * (innerWidth > 900 ? .4 : .5); at.y = to.y = H * (innerWidth > 900 ? .36 : .84);
           if (f) { lastMove = Infinity; draw(0); }
           else new IntersectionObserver(e => { const was = seen; seen = e[0].isIntersecting; if (seen && !was) requestAnimationFrame(loop); }).observe(box);
-          new ResizeObserver(() => { size(); if (f) draw(0); }).observe(box);
+          new ResizeObserver(() => { size(); all(); if (f) draw(0); }).observe(box);
         });
       }
     };
