@@ -115,13 +115,13 @@
 
     /* ---- chair ---- */
     const breathe = Math.sin(t * 1.5) * 2.2;
-    rect('chair', CX - 205, 520, 410, 330, 70); rect('chairIn', CX - 172, 552, 344, 300, 48, .4);
+    rect('chair', CX - 205, 520, 410, 330, 70); if (!wire) rect('chairIn', CX - 172, 552, 344, 300, 48);
     if (!wire) { rect('chairIn', CX - 32, 470, 64, 70); rect('chair', CX - 108, 408, 216, 92, 34); }
 
     /* ---- him ---- */
     c.save(); c.translate(CX, breathe);
-    fill('fold', 'M-150 640 C-178 560 -120 500 0 500 C120 500 178 560 150 640Z');          // hood, behind
-    fill('shade', 'M-50 478 H50 V612 C30 650 -30 650 -50 612Z');                            // neck
+    if (!wire) fill('fold', 'M-150 640 C-178 560 -120 500 0 500 C120 500 178 560 150 640Z');          // hood, behind
+    if (!wire) fill('shade', 'M-50 478 H50 V612 C30 650 -30 650 -50 612Z');                            // neck
     fill('skin', 'M-50 566 C-20 586 10 572 50 530 V612 C30 650 -30 650 -50 612Z');
     fill('tee', 'M-74 590 C-46 646 46 646 74 590 L60 700 H-60Z');
     fill('hood', 'M-92 584 C-140 600 -206 604 -244 640 C-288 684 -292 800 -296 900 H296 C292 800 288 684 244 640 C206 604 140 600 92 584 C72 650 34 676 0 702 C-34 676 -72 650 -92 584Z');
