@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daniel Ramzy: you describe it, I build it</title>
+<meta name="description" content="Daniel Ramzy turns ideas into real Windows apps, websites, browser tools and games. See five finished projects.">
+<meta name="theme-color" content="#d6e2ea">
+<meta property="og:title" content="You describe it. I build it.">
+<meta property="og:description" content="Windows apps, websites, browser tools and games by Daniel Ramzy.">
+<meta property="og:url" content="https://danielramzy.github.io/">
+<meta property="og:image" content="https://danielramzy.github.io/assets/img/bolt-today.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffcf3a'/%3E%3Cpath d='M9 7h7a9 9 0 0 1 0 18H9z' fill='%2310182b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip to the projects</a>
+
+<header class="nav">
+  <a class="nav-name" href="#top">Daniel Ramzy</a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- 1. HERO -->
+<section class="hero">
+  <h1>
+    <span class="say" aria-label="You describe it."><span aria-hidden="true">You describe it.</span></span>
+    <span class="make" aria-label="I build it."><span aria-hidden="true">I build it.</span></span>
+  </h1>
+  <div class="hero-row">
+    <div class="hero-text">
+      <p>I’m Daniel. I turn your idea into a real app, website, browser tool or game.</p>
+      <div class="btns">
+        <a class="btn" href="#projects">See the projects</a>
+        <a class="btn line" href="https://github.com/DanielRamzy">Open my GitHub</a>
+      </div>
+    </div>
+    <div class="demo">
+      <canvas role="img" aria-label="Screenshots of five projects building themselves from code"></canvas>
+      <img class="demo-still" src="assets/img/bolt-today.webp" alt="DailyBolt, a to-do app that looks like a pixel game" width="2000" height="1302">
+      <div class="note demo-note" aria-hidden="true"><p>A to-do list that feels like a little RPG.</p></div>
+      <button class="pause" type="button" aria-label="Pause the animation"><i></i></button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. FROM WHAT IF TO IT WORKS -->
+<section class="scene build" id="projects">
+  <div class="stick">
+    <h2>From <span class="hand">“what if”</span> to <span class="works">it works.</span></h2>
+    <div class="build-row">
+      <div class="note idea">
+        <p>What if my to-do list was a game? I’d have <mark data-p="0">a level and XP</mark>, <mark data-p="1">a world that moves when I finish things</mark>, <mark data-p="2">a quest log</mark>, <mark data-p="3">habits with streaks</mark> and <mark data-p="4">someone to tell me what’s next</mark>.</p>
+      </div>
+      <div class="app" role="img" aria-label="The DailyBolt window, assembled panel by panel from the note">
+        <div class="app-bar"></div>
+        <div class="panel" style="--x:1.97;--y:5.17;--w:21.64;--h:26.6"></div>
+        <div class="panel" style="--x:26;--y:5.17;--w:72;--h:29.2"></div>
+        <div class="panel" style="--x:26;--y:37.8;--w:36.64;--h:42.85"></div>
+        <div class="panel" style="--x:64.75;--y:37.8;--w:33.2;--h:42.85"></div>
+        <div class="panel" style="--x:26;--y:84;--w:72;--h:12.95"></div>
+        <div class="panel extra" style="--x:1.97;--y:35.1;--w:21.64;--h:61.9"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. DAILYBOLT -->
+<section class="scene bolt" id="dailybolt">
+  <div class="stick">
+    <div class="bolt-text">
+      <h2>DailyBolt</h2>
+      <p class="lead">A habit, task and notes app for Windows that plays like a small 16-bit RPG of your day. One 640 KB file, nothing to install.</p>
+      <ol class="facts">
+        <li><b>Tasks</b> Type “Buy milk #home @fri” and it files itself.</li>
+        <li><b>Focus</b> A 25 minute timer that pays XP for every minute.</li>
+        <li><b>Stats</b> Weekly charts, a one-line journal and 22 trophies to chase.</li>
+      </ol>
+      <div class="btns">
+        <a class="btn gold" href="https://github.com/DanielRamzy/DailyBolt/releases/latest">Download DailyBolt</a>
+        <a class="btn line" href="https://github.com/DanielRamzy/DailyBolt">View the code</a>
+      </div>
+    </div>
+    <div class="deck">
+      <img src="assets/img/bolt-tasks.webp" alt="DailyBolt tasks page with one task’s details open" width="1500" height="976" loading="lazy">
+      <img src="assets/img/bolt-focus.webp" alt="DailyBolt focus page with the timer at 24:59" width="1500" height="976" loading="lazy">
+      <img src="assets/img/bolt-stats.webp" alt="DailyBolt stats page with a weekly chart" width="1500" height="976" loading="lazy">
+      <img class="dot" src="assets/img/bolt-dot.webp" alt="The small DailyBolt list that opens from the edge of the screen" width="620" height="615" loading="lazy">
+    </div>
+    <div class="xp" aria-hidden="true"><b>LV <span>1</span></b><div><i></i></div></div>
+  </div>
+</section>
+
+<!-- 4. MARKFLOW: a working watermark on a real video -->
+<section class="scene markflow" id="markflow">
+  <div class="stick">
+    <div class="mark-text">
+      <h2>MarkFlow</h2>
+      <p class="lead">Puts your name on a video, right in the browser. The video is never uploaded anywhere.</p>
+      <div class="try">
+        <label for="wm">Type your watermark, then drag it anywhere on the video</label>
+        <input id="wm" type="text" value="Your name" maxlength="22" autocomplete="off">
+        <label for="ws">Size</label>
+        <input id="ws" type="range" min="18" max="72" value="38">
+      </div>
+      <div class="btns">
+        <button class="btn" type="button" data-play="play/markflow/index.html" data-title="MarkFlow">Open the full tool</button>
+        <a class="btn line" href="https://github.com/DanielRamzy/Video_Watermark_tool">View the code</a>
+      </div>
+    </div>
+    <div class="clip">
+      <div class="clip-view">
+        <video src="assets/video/sea.mp4" poster="assets/img/sea.webp" width="1000" height="625" muted loop playsinline preload="metadata" aria-label="Example video: a blue sea with a low green coast"></video>
+        <div class="wm" aria-hidden="true">Your name</div>
+      </div>
+      <div class="clip-bar"><button type="button" aria-label="Play the video"><i></i></button><div class="clip-track" aria-hidden="true"><i></i></div><span aria-hidden="true">0:00 / 0:08</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVEL DEVIL -->
+<section class="scene devil" id="level-devil">
+  <div class="stick">
+    <div class="scenery"><img src="assets/img/devil-play.webp" alt="Level Devil: a small ninja jumping towards red spikes at sunset" width="1280" height="662" loading="lazy"></div>
+    <h2 class="fall" aria-label="Level Devil"><span aria-hidden="true">Level Devil</span></h2>
+    <div class="devil-low">
+      <p class="lead">Ten levels that cheat, then a boss fight. The music is made live in the browser, and the whole game is one HTML file.</p>
+      <div class="btns"><a class="btn fire" href="https://github.com/DanielRamzy/Level_Devil_Game">Check it out</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. SPECIAL QUEST -->
+<section class="scene quest" id="special-quest">
+  <div class="stick">
+    <div class="strip">
+      <img src="assets/img/world-1.webp" alt="World 1-1, green hills under a blue sky" width="1664" height="960" loading="lazy">
+      <img src="assets/img/world-2.webp" alt="World 1-2, a dark underground level" width="1664" height="960" loading="lazy">
+      <img src="assets/img/world-3.webp" alt="World 2-1, an orange desert" width="1664" height="960" loading="lazy">
+      <img src="assets/img/world-4.webp" alt="World 3-1, snow and slippery ice" width="1664" height="960" loading="lazy">
+      <img src="assets/img/world-5.webp" alt="World 4-1, a red lava castle" width="1664" height="960" loading="lazy">
+    </div>
+    <div class="quest-card">
+      <h2>Super Mario Special Quest</h2>
+      <p class="lead">A five-world fan platformer with slippery ice, a lava castle and a coin gate at the end. Every sprite and sound comes from code.</p>
+      <div class="btns">
+        <a class="btn gold" href="https://github.com/DanielRamzy/Super_Mario_Special_Quest-">Check it out</a>
+      </div>
+      <p class="small">Unofficial fan game, not affiliated with Nintendo. Needs a keyboard.</p>
+    </div>
+    <div class="world-no" aria-hidden="true">World <span>1-1</span></div>
+  </div>
+</section>
+
+<!-- 6. AGAPE -->
+<section class="scene agape" id="agape">
+  <div class="stick">
+    <div class="agape-text">
+      <h2>Agape Streetwear</h2>
+      <p class="lead">A storefront design for a hoodie brand about unconditional love. Keep scrolling to browse it.</p>
+      <div class="btns"><a class="btn green" href="https://github.com/DanielRamzy/Front-End_Design_Agape_store">View the code</a></div>
+    </div>
+    <div class="hoodies">
+      <img src="assets/img/hoodie-sand.webp" alt="Sand hoodie with a small olive branch" width="600" height="600" loading="lazy">
+      <img src="assets/img/hoodie-green.webp" alt="Green hoodie that says Lead with love" width="600" height="600" loading="lazy">
+      <img src="assets/img/hoodie-grey.webp" alt="Charcoal hoodie that says Always, with love" width="600" height="600" loading="lazy">
+    </div>
+    <div class="browser"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div><div class="browser-view"><img src="assets/img/agape-page.webp" alt="The full Agape storefront page" width="1120" height="3800" loading="lazy"></div></div>
+  </div>
+</section>
+
+<!-- 7. ABOUT: the desk and the code lens -->
+<section class="about" id="about">
+  <div class="desk">
+    <img src="assets/img/desk.webp" alt="Illustration of a developer with dark curly hair in a black hoodie and clear glasses, coding on a laptop at night" width="1920" height="1080">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="about-text">
+    <h2>I see what you need. <span>Then I make it real.</span></h2>
+    <p>I’m Daniel Ramzy. Before I build anything, I learn your idea the way you see it: what it should do, how it should feel and who it’s for. Then I build it, test it and refine it until it matches the picture in your head.</p>
+    <p>Every project on this page started as an idea too. Move across the picture to see what’s inside them.</p>
+  </div>
+</section>
+
+<!-- 8. WHAT I CAN BUILD -->
+<section class="offer">
+  <h2>What I can build for you</h2>
+  <ul>
+    <li><h3>Windows apps</h3><p>Like DailyBolt: one file, no installer.</p></li>
+    <li><h3>Websites</h3><p>Like the Agape storefront, with a look of its own.</p></li>
+    <li><h3>Browser tools</h3><p>Like MarkFlow, where files stay on the device.</p></li>
+    <li><h3>Games</h3><p>Like Level Devil: ten levels, a boss fight and its own music.</p></li>
+  </ul>
+</section>
+
+<!-- 9. CONTACT -->
+<section class="contact" id="contact">
+  <h2><span class="hand">Your turn.</span> <span class="wide">Describe it.</span></h2>
+  <form class="ask" hidden>
+    <label for="msg">What should I build?</label>
+    <textarea id="msg" rows="4" placeholder="What if there was…" required></textarea>
+    <button class="btn" type="submit">Write the email</button>
+    <p>It opens in your email app, ready to send. Or write to <a class="mail"></a>.</p>
+  </form>
+  <div class="btns no-mail"><a class="btn" href="https://github.com/DanielRamzy">Find me on GitHub</a></div>
+</section>
+</main>
+
+<footer>
+  <p>Daniel Ramzy, 2026</p>
+  <p>Super Mario and its characters belong to Nintendo.</p>
+  <a href="#top">Back to the top</a>
+</footer>
+
+<dialog class="player" aria-label="Project">
+  <div class="player-bar"><strong></strong><button type="button" class="btn line">Close</button></div>
+  <iframe title="Project" allow="autoplay; fullscreen"></iframe>
+</dialog>
+
+<script>
+// Your public email. The contact form writes to it; leave it empty to show only the GitHub button.
+window.CONTACT_EMAIL = "DanielRamzyYoussef@gmail.com";
+</script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/code-data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
